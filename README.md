@@ -8,8 +8,8 @@
 <h1 align="center">BK Storyworks · Site</h1>
 
 <p align="center">
-  <strong>Toda lenda começa com alguém que a escreve.</strong><br>
-  Landing page com pacotes e pedido de orçamento, e a Mesa de Escrita da equipe. HTML, CSS e JavaScript puro, servido pelo GitHub Pages.
+  <strong>Histórias que movem pessoas.</strong><br>
+  Landing page de roteiros audiovisuais e textos (e das Crônicas, a linha de lore), com pedido de orçamento, e a Mesa de Escrita da equipe. HTML, CSS e JavaScript puro, servido pelo GitHub Pages.
 </p>
 
 <p align="center">
@@ -50,13 +50,13 @@ Estrutura editorial com tema medieval, nas cores Ouro & Ébano.
 
 | Seção | Conteúdo |
 |---|---|
-| I · O Chamado | Manchete, apresentação, botões de orçamento e pacotes, brasão com brasas animadas |
-| Faixas corridas | Cenários atendidos e tipos de texto |
-| II · O Ofício | Os quatro passos da encomenda e o selo da casa |
-| III · O Códex | Pacotes em abas (planos de lore, lores avulsas, servidor ou cidade, roteiros audiovisuais), **sem preços** |
-| Números | 2009, 17 anos de escrita, 6+ cenários, prazo a partir de 2 dias |
-| IV · A Crônica | A história: nasceu dentro da BK Serviços em 2009 e ganhou casa própria em 2026 |
-| V · O Pedido | Formulário de orçamento |
+| I · O Chamado | "Histórias que movem pessoas.", apresentação e botões |
+| II · Os Serviços | Roteiros audiovisuais, Áudio, Textos e comunicação e as Crônicas, **sem preços** |
+| III · O Ofício | Os quatro passos da encomenda e o selo da casa |
+| Números | 2009, 17 anos de roteiro audiovisual, prazo a partir de 2 dias, 100% autoral |
+| IV · As Crônicas | A linha de lore para RPG e Roleplay |
+| V · A Casa | A história: nasceu dentro da BK Serviços em 2009 e ganhou casa própria em 2026 |
+| VI · O Pedido | Formulário de orçamento |
 
 ### Mesa de Escrita
 

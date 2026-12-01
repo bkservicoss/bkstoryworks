@@ -46,7 +46,7 @@ function iniciarPacotes() {
       abas.innerHTML = PACOTES.map((c) => `<button role="tab" id="aba-${esc(c.id)}" aria-selected="${c.id === cat.id}" aria-controls="cartas" data-aba="${esc(c.id)}">${esc(c.nome)}</button>`).join('');
       cartas.setAttribute('aria-labelledby', `aba-${cat.id}`);
       const cont = $('#contador');
-      if (cont) cont.textContent = `${doisDigitos(cat.itens.length)} pacotes · ${cat.nome}`;
+      if (cont) cont.textContent = `${doisDigitos(cat.itens.length)} ${cat.itens.length === 1 ? 'opção' : 'opções'} · ${cat.nome}`;
       cartas.innerHTML = cat.itens.map((p, i) => `
         <article class="carta${p.destaque ? ' destaque' : ''}" style="animation-delay:${i * 70}ms">
           ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}
@@ -70,6 +70,15 @@ function iniciarPacotes() {
       sel.value = b.dataset.servico;
       alvo.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
       setTimeout(() => $('[name="descricao"]')?.focus({ preventScroll: true }), reduzido ? 0 : 700);
+    });
+    // botões em outras seções que abrem uma aba específica (ex.: "Ver os planos das Crônicas")
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-abrir-aba]');
+      if (!b || !PACOTES.some((c) => c.id === b.dataset.abrirAba)) return;
+      e.preventDefault();
+      abaAtual = b.dataset.abrirAba;
+      desenhar();
+      $('#pacotes')?.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth' });
     });
     desenhar();
   }

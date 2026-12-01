@@ -29,6 +29,7 @@ async function usuarios(box, recarregar) {
     <form id="novo" class="linha" style="align-items:flex-end" autocomplete="off">
       <label class="campo" style="flex:2 1 200px">NOME<input name="nome" required maxlength="80"></label>
       <label class="campo">LOGIN<input name="login" required pattern="[a-z0-9._\\-]{3,32}" title="3 a 32 letras minúsculas, números, ponto, hífen ou sublinhado" autocapitalize="none"></label>
+      <label class="campo" style="flex:2 1 220px">E-MAIL (GMAIL)<input name="email" type="email" required maxlength="200" placeholder="nome@gmail.com" autocomplete="off" pattern="[^@\\s]+@(gmail|googlemail)\\.com" title="Use um e-mail do Gmail"></label>
       <label class="campo">SENHA<input name="senha" type="password" required minlength="8" autocomplete="new-password"></label>
       <label class="campo">NÍVEL<select name="nivel">${opcoesNivel('escritor')}</select></label>
       <label class="campo">CLIENTE VINCULADO<select name="cliente_id">${opcoesCli(null)}</select></label>
@@ -37,16 +38,18 @@ async function usuarios(box, recarregar) {
     <p class="aviso">A pessoa entra só com login e senha. Combine a senha por um canal privado e peça para ela não reutilizar senhas.</p>
   </div></section>
   <section class="perg moldura"><div class="faixa">USUÁRIOS (${lista.length})</div><div class="corpo"><div class="tabela-caixa"><table>
-    <thead><tr><th>NOME</th><th>LOGIN</th><th>NÍVEL</th><th>CLIENTE</th><th>SITUAÇÃO</th><th>ÚLTIMO ACESSO</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody>
+    <thead><tr><th>NOME</th><th>LOGIN</th><th>E-MAIL</th><th>NÍVEL</th><th>CLIENTE</th><th>SITUAÇÃO</th><th>ÚLTIMO ACESSO</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody>
     ${lista.map((u) => {
       const eu = u.user_id === estado.perfil.user_id;
       return `<tr data-id="${u.user_id}">
         <td>${esc(u.nome)}${eu ? ' <small>(você)</small>' : ''}</td><td>${esc(u.login)}</td>
+        <td>${u.email ? esc(u.email) : '<span class="alerta">sem e-mail</span>'}</td>
         <td><select data-campo="nivel" ${eu ? 'disabled title="Você não pode mudar o próprio nível"' : ''} style="border-left:4px solid ${COR_NIVEL[u.nivel]}">${opcoesNivel(u.nivel)}</select></td>
         <td><select data-campo="cliente_id">${opcoesCli(u.cliente_id)}</select></td>
         <td><span class="selo" style="background:${u.ativo ? '#2F5134' : '#7A1F1F'}">${u.ativo ? 'Ativo' : 'Bloqueado'}</span></td>
         <td>${u.ultimo_acesso ? new Date(u.ultimo_acesso).toLocaleString('pt-BR') : 'Nunca'}</td>
         <td style="white-space:nowrap">
+          <button class="btn" data-acao="editar" style="min-height:30px">Editar cadastro</button>
           <button class="btn" data-acao="senha" style="min-height:30px">Nova senha</button>
           ${eu ? '' : `<button class="btn" data-acao="ativo" style="min-height:30px">${u.ativo ? 'Bloquear' : 'Liberar'}</button>
           <button class="btn perigo" data-acao="excluir" style="min-height:30px">Excluir</button>`}
@@ -56,7 +59,9 @@ async function usuarios(box, recarregar) {
 
   aoEnviar(box.querySelector('#novo'), async (fd) => {
     try {
-      await chamar('admin', { acao: 'criar_usuario', nome: fd.get('nome').trim(), login: fd.get('login').trim().toLowerCase(), senha: fd.get('senha'), nivel: fd.get('nivel'), cliente_id: fd.get('cliente_id') ? Number(fd.get('cliente_id')) : null });
+      const emailNovo = String(fd.get('email') || '').trim().toLowerCase();
+      if (!/^[^@\s]+@(gmail|googlemail)\.com$/.test(emailNovo)) return aviso('Informe um e-mail válido do Gmail (ex.: nome@gmail.com).', true);
+      await chamar('admin', { acao: 'criar_usuario', email: emailNovo, nome: fd.get('nome').trim(), login: fd.get('login').trim().toLowerCase(), senha: fd.get('senha'), nivel: fd.get('nivel'), cliente_id: fd.get('cliente_id') ? Number(fd.get('cliente_id')) : null });
       aviso('Acesso criado.');
       recarregar();
     } catch (e) { aviso(e.message, true); }
@@ -71,6 +76,7 @@ async function usuarios(box, recarregar) {
     tr.querySelector('[data-campo="nivel"]').onchange = (e) => atualizar({ nivel: e.target.value }, 'Nível alterado.');
     tr.querySelector('[data-campo="cliente_id"]').onchange = (e) => atualizar({ cliente_id: e.target.value ? Number(e.target.value) : null }, 'Cliente vinculado.');
     tr.querySelector('[data-acao="ativo"]')?.addEventListener('click', () => atualizar({ ativo: !u.ativo }, u.ativo ? 'Acesso bloqueado.' : 'Acesso liberado.'));
+    tr.querySelector('[data-acao="editar"]').onclick = () => editarCadastro(u, recarregar);
     tr.querySelector('[data-acao="senha"]').onclick = async () => {
       const senha = prompt(`Nova senha para ${u.login} (mínimo 8 caracteres):`);
       if (!senha) return;
@@ -440,5 +446,42 @@ async function dominio(box) {
       await chamar('admin', { acao: 'dominio_https' });
       aviso('HTTPS ativado.');
     });
+  });
+}
+
+// janela para editar nome e e-mail de um usuário já cadastrado
+function editarCadastro(u, recarregar) {
+  const fundo = document.createElement('div');
+  fundo.className = 'modal-fundo';
+  fundo.innerHTML = `<div class="modal perg" role="dialog" aria-modal="true" aria-labelledby="ed-titulo">
+    <div class="faixa" id="ed-titulo">EDITAR CADASTRO · ${esc(u.login)}</div>
+    <form class="corpo" id="ed-form" autocomplete="off">
+      <label class="campo">NOME<input name="nome" required maxlength="80" value="${esc(u.nome)}"></label>
+      <label class="campo">E-MAIL (GMAIL)<input name="email" type="email" required maxlength="200" placeholder="nome@gmail.com" value="${esc(u.email || '')}"></label>
+      <p class="aviso" style="margin:0">O login (<strong>${esc(u.login)}</strong>) continua o mesmo. O e-mail é o contato da pessoa e precisa ser do Gmail.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn" id="ed-cancelar">CANCELAR</button>
+        <button class="btn principal">SALVAR</button>
+      </div>
+    </form></div>`;
+  document.body.appendChild(fundo);
+  const form = fundo.querySelector('#ed-form');
+  const fechar = () => fundo.remove();
+  form.elements.email.focus();
+  fundo.querySelector('#ed-cancelar').onclick = fechar;
+  fundo.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nome = form.elements.nome.value.trim();
+    const email = form.elements.email.value.trim().toLowerCase();
+    if (!nome) return aviso('Informe o nome.', true);
+    if (!/^[^@\s]+@(gmail|googlemail)\.com$/.test(email)) return aviso('Informe um e-mail válido do Gmail (ex.: nome@gmail.com).', true);
+    const bt = form.querySelector('.principal'); bt.disabled = true;
+    try {
+      await chamar('admin', { acao: 'atualizar_usuario', user_id: u.user_id, nome, email });
+      aviso('Cadastro atualizado.');
+      fechar();
+      recarregar();
+    } catch (err) { aviso(err.message, true); bt.disabled = false; }
   });
 }

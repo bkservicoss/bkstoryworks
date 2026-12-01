@@ -257,3 +257,16 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .bk-citacao { margin: 32px 0; padding: 8px 0 8px 26px; border-left: 3px solid var(--ouro); }
 .bk-citacao p { font: italic 400 26px/1.4 var(--serif); margin: 0 0 10px; }
 .bk-citacao cite { font: 12px 'Courier Prime', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); font-style: normal; }
+
+/* seção das Crônicas (linha de lore) */
+.cronicas { display: grid; grid-template-columns: 1.2fr .8fr; gap: 50px; align-items: center; }
+.cronicas h2 { font-size: clamp(32px, 4.4vw, 54px); }
+.cronicas .chips { justify-content: flex-start; }
+@media (max-width: 880px) { .cronicas { grid-template-columns: 1fr; gap: 26px; } }
+
+/* menu com cinco itens: não quebrar linha; esconder o capítulo antes e usar o menu sanduíche mais cedo */
+.menu { gap: 22px; }
+.menu a { white-space: nowrap; }
+.marca span { white-space: nowrap; }
+@media (max-width: 1320px) { .capitulo { display: none; } }
+@media (max-width: 1080px) { .menu, .equipe { display: none; } .hamburguer { display: flex; } }
