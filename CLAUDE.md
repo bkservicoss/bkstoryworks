@@ -13,9 +13,9 @@ Projeto da BK Serviços, Produção & Comunicação.
 - Fala português do Brasil e prefere passo a passo curto, com o caminho exato dos menus.
 
 ## Mapa
-- `index.html`, `landing.css`, `landing.js` landing page (pacotes em `PACOTES`, sem preços; pedido de orçamento pela Edge Function `orcamento`).
+- `index.html`, `landing.css`, `landing.js` landing page (lê a versão publicada no Construtor de Sites; pedido de orçamento pela Edge Function `orcamento`). `pacotes-padrao.js` pacotes padrão sem preços. `sanitizar.js` limpeza do HTML do Construtor.
 - `img/` brasão, símbolo e favicon.
-- `mesa/` Mesa de Escrita (área da equipe).
+- `mesa/` Mesa de Escrita (área da equipe), com o Construtor de Sites no Designer e o GrapesJS em `mesa/vendor/`.
 - `.nojekyll` faz o Pages servir os arquivos como estão.
 
 ## Configuração do Pages

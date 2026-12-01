@@ -15,6 +15,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Courier+Prime&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="landing.css">
+  <script>
+    // Esconde a página por um instante enquanto busca a versão publicada no Construtor de Sites.
+    document.documentElement.classList.add('js', 'carregando');
+    setTimeout(function () { document.documentElement.classList.remove('carregando'); }, 3000);
+  </script>
+  <style id="css-construtor"></style>
   <script type="module" src="landing.js"></script>
 </head>
 <body>
@@ -42,6 +48,7 @@
   </nav>
 </header>
 
+<div id="pagina">
 <main id="conteudo">
 
   <!-- I · O CHAMADO -->
@@ -232,5 +239,6 @@
     <p class="copy">© <span id="ano">2026</span> BK Storyworks · uma divisão BK Serviços</p>
   </div>
 </footer>
+</div>
 </body>
 </html>

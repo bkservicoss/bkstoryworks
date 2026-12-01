@@ -1,4 +1,5 @@
-// Designer: o administrador muda os textos do app e cria, edita e reordena os botões (caminhos) do salão.
+// Designer: o administrador muda os textos do app, cria, edita e reordena os botões (caminhos) do salão
+// e, na aba Construtor de Sites, edita a landing page (visual, HTML e pacotes).
 import { sb, esc, aviso, falhou, ACESSO, AREAS, NIVEIS } from '../nucleo.js';
 import { ICONES, CORES, escudo } from '../icones.js';
 import { cartao } from './salao.js';
@@ -13,8 +14,31 @@ const TEXTOS = [
 ];
 
 let editando = null; // id do caminho em edição, 'novo' ou null
+let abaDesigner = 'salao';
 
-export async function mostrar(alvo, { recarregarUI }) {
+export async function mostrar(alvo, opcoes) {
+  alvo.innerHTML = `
+  <h1 style="font-size:26px;color:#F5B82E;margin:0">ATELIÊ DO DESIGNER</h1>
+  <div class="abas" role="tablist">
+    <button role="tab" data-aba="salao" class="${abaDesigner === 'salao' ? 'ativo' : ''}" aria-selected="${abaDesigner === 'salao'}">SALÃO E TEXTOS DO APP</button>
+    <button role="tab" data-aba="site" class="${abaDesigner === 'site' ? 'ativo' : ''}" aria-selected="${abaDesigner === 'site'}">CONSTRUTOR DE SITES</button>
+  </div>
+  <div id="designer-aba"></div>`;
+  alvo.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = async () => {
+    if (abaDesigner === b.dataset.aba) return;
+    if (abaDesigner === 'site' && window.bksConstrutorSujo && !confirm('Há alterações no site que não foram salvas. Sair mesmo assim?')) return;
+    abaDesigner = b.dataset.aba;
+    mostrar(alvo, opcoes);
+  }));
+  const box = alvo.querySelector('#designer-aba');
+  if (abaDesigner === 'site') {
+    const { mostrar: construtor } = await import('./construtor.js');
+    return construtor(box);
+  }
+  return mostrarSalao(box, opcoes);
+}
+
+async function mostrarSalao(alvo, { recarregarUI }) {
   const [{ data: caminhos, error }, { data: txt }] = await Promise.all([
     sb.from('caminhos').select('*').order('ordem').order('id'),
     sb.from('textos_ui').select('*'),
@@ -23,7 +47,6 @@ export async function mostrar(alvo, { recarregarUI }) {
   const valores = Object.fromEntries((txt || []).map((t) => [t.chave, t.valor]));
 
   alvo.innerHTML = `
-  <h1 style="font-size:26px;color:#F5B82E;margin:0">ATELIÊ DO DESIGNER</h1>
   <div class="colunas">
     <section class="perg moldura" style="flex:3 1 460px;min-width:0"><div class="faixa">BOTÕES DO SALÃO</div><div class="corpo">
       <div class="tabela-caixa"><table><thead><tr><th>ORDEM</th><th>BOTÃO</th><th>DESTINO</th><th>QUEM VÊ</th><th>SITUAÇÃO</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody>

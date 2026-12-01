@@ -92,3 +92,35 @@ tr.clicavel { cursor: pointer; } tr.clicavel:hover td { background: #E9DFC8; }
 @media print {
   body { background: #fff; } .topo, .rodape, .nao-imprimir { display: none !important; }
 }
+
+/* ---------- Construtor de Sites ---------- */
+.construtor .corpo { gap: 14px; }
+.cs-barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.cs-barra .abas button { color: var(--tinta); border-color: var(--borda); }
+.cs-barra .abas button.ativo { color: #fff; }
+.cs-estado { font-size: 13px; color: var(--tinta-suave); font-style: italic; }
+.cs-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.cs-acoes .btn { text-decoration: none; display: inline-flex; align-items: center; }
+.cs-ferramentas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; background: var(--perg-escuro); border-radius: 6px; }
+.cs-ferramentas .btn { min-height: 32px; padding: 0 10px; font-size: 12px; }
+.cs-sep { width: 1px; height: 24px; background: var(--borda); margin: 0 4px; }
+.cs-gjs { border: 1px solid var(--borda); border-radius: 6px; overflow: hidden; min-height: 300px; background: #fff; }
+.cs-codigo { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.cs-codigo textarea { min-height: 62vh; font: 13px/1.5 'Courier Prime', ui-monospace, monospace; background: #1B140D; color: #F2E6CC; border: 1px solid var(--borda); border-radius: 6px; padding: 12px; tab-size: 2; white-space: pre; }
+.cs-cat { border: 1px solid var(--linha); padding: 14px; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.cs-cat legend { font-family: Cinzel, serif; font-weight: 700; padding: 0 6px; }
+.cs-item { border-left: 3px solid var(--ouro); background: rgba(255,255,255,.45); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; border-radius: 0 6px 6px 0; }
+@media (max-width: 900px) { .cs-codigo { grid-template-columns: 1fr; } .cs-acoes { margin-left: 0; } }
+
+/* GrapesJS nas cores da casa */
+.gjs-one-bg { background-color: #20170F; }
+.gjs-two-color { color: #EADBC0; }
+.gjs-three-bg { background-color: #954D05; color: #fff; }
+.gjs-four-color, .gjs-four-color-h:hover { color: #F5B82E; }
+.gjs-block { width: 44%; min-height: 70px; padding: 8px 4px; font-size: 11px; }
+.gjs-block-label { font-family: Inter, sans-serif; }
+
+.gjs-pn-btn.cs-bt-texto { width: auto; padding: 4px 8px; font: 600 11px Inter, sans-serif; letter-spacing: .02em; }
+.gjs-pn-views { border-bottom: 2px solid #954D05; }
+.gjs-pn-views .gjs-pn-buttons { flex-wrap: wrap; justify-content: flex-start; gap: 2px; }
+.gjs-pn-views-container { padding-top: 70px; }

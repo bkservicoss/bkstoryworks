@@ -28,11 +28,12 @@
 
 1. [Endereços](#endereços)
 2. [O que tem no site](#o-que-tem-no-site)
-3. [Pedido de orçamento](#pedido-de-orçamento)
-4. [Como é publicado](#como-é-publicado)
-5. [Estrutura do repositório](#estrutura-do-repositório)
-6. [Segurança](#segurança)
-7. [Pendências](#pendências)
+3. [Construtor de Sites](#construtor-de-sites)
+4. [Pedido de orçamento](#pedido-de-orçamento)
+5. [Como é publicado](#como-é-publicado)
+6. [Estrutura do repositório](#estrutura-do-repositório)
+7. [Segurança](#segurança)
+8. [Pendências](#pendências)
 
 ## Endereços
 
@@ -66,7 +67,11 @@ Estrutura editorial com tema medieval, nas cores Ouro & Ébano.
 | Referências | Pseudônimos treinados com PDFs (só técnica, nada copiado) e ficha de RPG | Administrador, Treinador |
 | Financeiro | Painel, vendas, caixa diário, despesas, DRE e Excel | Administrador, Financeiro |
 | Administrativo | Orçamentos, usuários, clientes, permissões e IA | Administrador |
-| Designer | Botões e textos do app | Administrador |
+| Designer | Botões e textos do app, e o **Construtor de Sites** (visual, HTML, pacotes e versões) | Administrador |
+
+## Construtor de Sites
+
+O conteúdo da landing pode ser mudado pela Mesa de Escrita (*Designer → Construtor de Sites*), sem novo deploy. A página busca a versão publicada no Supabase; se não houver nenhuma, mostra o HTML deste repositório.
 
 ## Pedido de orçamento
 
@@ -96,7 +101,9 @@ Para atualizar o site: altere `site/` no `bkstoryworks` → commit na `main` →
 bkstoryworks-site/
 ├── index.html          Landing page
 ├── landing.css         Tema medieval da landing
-├── landing.js          Pacotes (sem preços), efeitos de rolagem e pedido de orçamento
+├── landing.js          Versão publicada do Construtor, pacotes, efeitos e pedido de orçamento
+├── pacotes-padrao.js   Pacotes padrão (sem preços)
+├── sanitizar.js        Limpeza de segurança do HTML do Construtor
 ├── img/                Brasão (dourado e bronze), símbolo e favicon
 ├── mesa/               Mesa de Escrita (área da equipe)
 │   ├── index.html      Estrutura
@@ -106,7 +113,8 @@ bkstoryworks-site/
 │   ├── icones.js       Escudos e emblemas
 │   ├── config.js       Endereço e chave pública do Supabase
 │   ├── img/            Brasão, símbolo e favicon
-│   └── telas/          login, salao, redator, referencias, financeiro, administrativo, designer
+│   ├── vendor/         GrapesJS (editor visual do Construtor)
+│   └── telas/          login, salao, redator, referencias, financeiro, administrativo, designer, construtor
 ├── CLAUDE.md           Instruções para o Claude (repositório gerado)
 ├── README.md           Este arquivo
 └── .nojekyll           Publicação sem Jekyll
