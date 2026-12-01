@@ -25,7 +25,7 @@ export function mostrar(raiz, modo, aoEntrar) {
     </main>
     <footer class="sub" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
       <span>${esc(texto('rodape', 'BK Storyworks · uma divisão BK Serviços & Sistemas'))}</span>
-      ${instalar ? '' : '<a href="#/instalar" style="color:#BFAE8E">Primeiro acesso</a>'}
+      <a href="https://bkservicoss.github.io/equipe/" style="color:#BFAE8E">Acesso liberado pela Área da Equipe da BK</a>
     </footer>
   </div>`;
 

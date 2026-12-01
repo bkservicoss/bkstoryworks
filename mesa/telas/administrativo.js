@@ -6,9 +6,11 @@ let aba = 'orcamentos';
 const ABAS = { orcamentos: 'ORÇAMENTOS', usuarios: 'USUÁRIOS', clientes: 'CLIENTES', permissoes: 'PERMISSÕES', ia: 'INTELIGÊNCIA ARTIFICIAL', dominio: 'DOMÍNIO DO SITE' };
 
 export async function mostrar(alvo) {
+  const ABAS_VISIVEIS = estado.perfil?.nivel === 'vendedor' ? Object.fromEntries(Object.entries(ABAS).filter(([k]) => ['orcamentos', 'clientes'].includes(k))) : ABAS;
+  if (!ABAS_VISIVEIS[aba]) aba = 'orcamentos';
   alvo.innerHTML = `
   <h1 style="font-size:26px;color:#F5B82E;margin:0">CHANCELARIA</h1>
-  <div class="abas" role="tablist">${Object.entries(ABAS).map(([k, n]) => `<button role="tab" data-aba="${k}" class="${k === aba ? 'ativo' : ''}" aria-selected="${k === aba}">${n}</button>`).join('')}</div>
+  <div class="abas" role="tablist">${Object.entries(ABAS_VISIVEIS).map(([k, n]) => `<button role="tab" data-aba="${k}" class="${k === aba ? 'ativo' : ''}" aria-selected="${k === aba}">${n}</button>`).join('')}</div>
   <div id="aba"></div>`;
   alvo.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba = b.dataset.aba; mostrar(alvo); }));
   const box = alvo.querySelector('#aba');
@@ -18,76 +20,20 @@ export async function mostrar(alvo) {
 const opcoesNivel = (atual) => Object.entries(NIVEIS).map(([k, n]) => `<option value="${k}" ${k === atual ? 'selected' : ''}>${n}</option>`).join('');
 
 // ---------------- Usuários ----------------
-async function usuarios(box, recarregar) {
-  let lista, clis;
-  try {
-    [{ usuarios: lista }, { data: clis }] = await Promise.all([chamar('admin', { acao: 'listar_usuarios' }), sb.from('cad_clientes').select('id, nome').order('nome')]);
-  } catch (e) { return aviso(e.message, true); }
-  const opcoesCli = (atual) => `<option value="">—</option>` + (clis || []).map((c) => `<option value="${c.id}" ${c.id === atual ? 'selected' : ''}>${esc(c.nome)}</option>`).join('');
+async function usuarios(box) {
+  // Banco integrado: os membros são cadastrados na Área da Equipe da BK Serviços & Sistemas,
+  // com o nível de cada equipe. Aqui aparecem só os que participam desta equipe (somente leitura).
+  let lista;
+  try { ({ usuarios: lista } = await chamar('admin', { acao: 'listar_usuarios' })); } catch (e) { return aviso(e.message, true); }
   box.innerHTML = `
-  <section class="perg moldura"><div class="faixa">LIBERAR ACESSO</div><div class="corpo">
-    <form id="novo" class="linha" style="align-items:flex-end" autocomplete="off">
-      <label class="campo" style="flex:2 1 200px">NOME<input name="nome" required maxlength="80"></label>
-      <label class="campo">LOGIN<input name="login" required pattern="[a-z0-9._\\-]{3,32}" title="3 a 32 letras minúsculas, números, ponto, hífen ou sublinhado" autocapitalize="none"></label>
-      <label class="campo" style="flex:2 1 220px">E-MAIL (GMAIL)<input name="email" type="email" required maxlength="200" placeholder="nome@gmail.com" autocomplete="off" pattern="[^@\\s]+@(gmail|googlemail)\\.com" title="Use um e-mail do Gmail"></label>
-      <label class="campo">SENHA<input name="senha" type="password" required minlength="8" autocomplete="new-password"></label>
-      <label class="campo">NÍVEL<select name="nivel">${opcoesNivel('escritor')}</select></label>
-      <label class="campo">CLIENTE VINCULADO<select name="cliente_id">${opcoesCli(null)}</select></label>
-      <button class="btn principal">CRIAR ACESSO</button>
-    </form>
-    <p class="aviso">A pessoa entra só com login e senha. Combine a senha por um canal privado e peça para ela não reutilizar senhas.</p>
-  </div></section>
-  <section class="perg moldura"><div class="faixa">USUÁRIOS (${lista.length})</div><div class="corpo"><div class="tabela-caixa"><table>
-    <thead><tr><th>NOME</th><th>LOGIN</th><th>E-MAIL</th><th>NÍVEL</th><th>CLIENTE</th><th>SITUAÇÃO</th><th>ÚLTIMO ACESSO</th><th><span class="so-leitor">Ações</span></th></tr></thead><tbody>
-    ${lista.map((u) => {
-      const eu = u.user_id === estado.perfil.user_id;
-      return `<tr data-id="${u.user_id}">
-        <td>${esc(u.nome)}${eu ? ' <small>(você)</small>' : ''}</td><td>${esc(u.login)}</td>
-        <td>${u.email ? esc(u.email) : '<span class="alerta">sem e-mail</span>'}</td>
-        <td><select data-campo="nivel" ${eu ? 'disabled title="Você não pode mudar o próprio nível"' : ''} style="border-left:4px solid ${COR_NIVEL[u.nivel]}">${opcoesNivel(u.nivel)}</select></td>
-        <td><select data-campo="cliente_id">${opcoesCli(u.cliente_id)}</select></td>
-        <td><span class="selo" style="background:${u.ativo ? '#2F5134' : '#7A1F1F'}">${u.ativo ? 'Ativo' : 'Bloqueado'}</span></td>
-        <td>${u.ultimo_acesso ? new Date(u.ultimo_acesso).toLocaleString('pt-BR') : 'Nunca'}</td>
-        <td style="white-space:nowrap">
-          <button class="btn" data-acao="editar" style="min-height:30px">Editar cadastro</button>
-          <button class="btn" data-acao="senha" style="min-height:30px">Nova senha</button>
-          ${eu ? '' : `<button class="btn" data-acao="ativo" style="min-height:30px">${u.ativo ? 'Bloquear' : 'Liberar'}</button>
-          <button class="btn perigo" data-acao="excluir" style="min-height:30px">Excluir</button>`}
-        </td></tr>`;
-    }).join('')}
-  </tbody></table></div></div></section>`;
-
-  aoEnviar(box.querySelector('#novo'), async (fd) => {
-    try {
-      const emailNovo = String(fd.get('email') || '').trim().toLowerCase();
-      if (!/^[^@\s]+@(gmail|googlemail)\.com$/.test(emailNovo)) return aviso('Informe um e-mail válido do Gmail (ex.: nome@gmail.com).', true);
-      await chamar('admin', { acao: 'criar_usuario', email: emailNovo, nome: fd.get('nome').trim(), login: fd.get('login').trim().toLowerCase(), senha: fd.get('senha'), nivel: fd.get('nivel'), cliente_id: fd.get('cliente_id') ? Number(fd.get('cliente_id')) : null });
-      aviso('Acesso criado.');
-      recarregar();
-    } catch (e) { aviso(e.message, true); }
-  });
-
-  box.querySelectorAll('tr[data-id]').forEach((tr) => {
-    const id = tr.dataset.id;
-    const u = lista.find((x) => x.user_id === id);
-    const atualizar = async (campos, ok) => {
-      try { await chamar('admin', { acao: 'atualizar_usuario', user_id: id, ...campos }); aviso(ok); recarregar(); } catch (e) { aviso(e.message, true); recarregar(); }
-    };
-    tr.querySelector('[data-campo="nivel"]').onchange = (e) => atualizar({ nivel: e.target.value }, 'Nível alterado.');
-    tr.querySelector('[data-campo="cliente_id"]').onchange = (e) => atualizar({ cliente_id: e.target.value ? Number(e.target.value) : null }, 'Cliente vinculado.');
-    tr.querySelector('[data-acao="ativo"]')?.addEventListener('click', () => atualizar({ ativo: !u.ativo }, u.ativo ? 'Acesso bloqueado.' : 'Acesso liberado.'));
-    tr.querySelector('[data-acao="editar"]').onclick = () => editarCadastro(u, recarregar);
-    tr.querySelector('[data-acao="senha"]').onclick = async () => {
-      const senha = prompt(`Nova senha para ${u.login} (mínimo 8 caracteres):`);
-      if (!senha) return;
-      if (senha.length < 8) return aviso('A senha precisa de pelo menos 8 caracteres.', true);
-      try { await chamar('admin', { acao: 'redefinir_senha', user_id: id, senha }); aviso('Senha redefinida.'); } catch (e) { aviso(e.message, true); }
-    };
-    tr.querySelector('[data-acao="excluir"]')?.addEventListener('click', async () => {
-      if (!confirm(`Excluir o acesso de ${u.nome}? Os textos dele continuam no histórico.`)) return;
-      try { await chamar('admin', { acao: 'excluir_usuario', user_id: id }); aviso('Acesso excluído.'); recarregar(); } catch (e) { aviso(e.message, true); }
-    });
-  });
+  <section class="perg moldura"><div class="faixa">MEMBROS DESTA EQUIPE (${lista.length})</div><div class="corpo">
+    <p class="aviso">Membros, níveis e senhas são cuidados na <a href="https://bkservicoss.github.io/equipe/#/administrativo" target="_blank" rel="noopener">Área da Equipe da BK Serviços &amp; Sistemas</a> (Administrativo → Usuários). Cada pessoa usa o mesmo login e senha em todas as equipes de que participa.</p>
+    <div class="tabela-caixa"><table><thead><tr><th>NOME</th><th>LOGIN</th><th>NÍVEL</th><th>SITUAÇÃO</th><th>ÚLTIMO ACESSO</th></tr></thead><tbody>
+    ${lista.map((u) => `<tr><td>${esc(u.nome)}</td><td>${esc(u.login)}</td>
+      <td><span class="selo" style="background:${COR_NIVEL[u.nivel] || '#5E5850'}">${esc(NIVEIS[u.nivel] || u.nivel)}</span></td>
+      <td>${u.ativo ? 'Ativo' : 'Bloqueado'}</td><td>${u.ultimo_acesso ? new Date(u.ultimo_acesso).toLocaleString('pt-BR') : 'Nunca'}</td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Nenhum membro nesta equipe.</td></tr>'}
+    </tbody></table></div>
+  </div></section>`;
 }
 
 // ---------------- Clientes ----------------
@@ -249,7 +195,7 @@ async function orcamentos(box, recarregar) {
   let consulta = sb.from('orcamentos').select('*').order('criado_em', { ascending: false }).limit(200);
   if (filtroOrc === 'abertos') consulta = consulta.in('status', ['novo', 'respondido']);
   else if (filtroOrc !== 'todos') consulta = consulta.eq('status', filtroOrc);
-  const [{ data: lista, error }, c] = await Promise.all([consulta, chamar('orcamento', { acao: 'config_ler' }).catch((e) => ({ erro: e.message }))]);
+  const [{ data: lista, error }, c] = await Promise.all([consulta, (estado.perfil?.nivel === 'vendedor' ? Promise.resolve({ erro: 'Só o administrador configura o aviso por e-mail.' }) : chamar('orcamento', { acao: 'config_ler' }).catch((e) => ({ erro: e.message })))]);
   if (error) return falhou(error, 'carregar os orçamentos');
   cfg = c;
   const novos = lista.filter((o) => o.status === 'novo').length;
@@ -344,11 +290,13 @@ async function orcamentos(box, recarregar) {
     for (const p of ['brevo', 'resend']) { const v = box.querySelector(`#orc-chave-${p}`).value.trim(); if (v) corpo[`chave_${p}`] = v; }
     await chamar('orcamento', corpo);
   };
-  box.querySelector('#orc-salvar').onclick = async (ev) => {
+  const btSalvarOrc = box.querySelector('#orc-salvar');
+  if (btSalvarOrc) btSalvarOrc.onclick = async (ev) => {
     ev.target.disabled = true;
     try { await salvar(); aviso('Configuração salva.'); orcamentos(box, recarregar); } catch (e) { aviso(e.message, true); ev.target.disabled = false; }
   };
-  box.querySelector('#orc-testar').onclick = async (ev) => {
+  const btTestarOrc = box.querySelector('#orc-testar');
+  if (btTestarOrc) btTestarOrc.onclick = async (ev) => {
     ev.target.disabled = true;
     try { await salvar(); const r = await chamar('orcamento', { acao: 'testar' }); aviso(`E-mail de teste enviado para ${r.para}. Confira a caixa de entrada e o spam.`); }
     catch (e) { aviso(e.message, true); }
