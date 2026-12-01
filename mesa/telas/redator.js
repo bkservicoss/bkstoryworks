@@ -160,7 +160,7 @@ function exportar(titulo, corpo) {
   h1{font-family:Cinzel,serif;font-size:24pt;text-align:center;margin:24px 0 28px}footer{margin-top:40px;border-top:1px solid #954D05;padding-top:8px;font:8pt Inter,sans-serif;color:#5C4A33;text-align:center}</style></head>
   <body><header><span>BK STORYWORKS</span><span>${esc(dataBR(new Date().toISOString()))}</span></header>
   <h1>${esc(titulo)}</h1>${paragrafos}
-  <footer>${esc(textoUI('rodape', 'BK Storyworks · uma divisão BK Serviços'))}</footer>
+  <footer>${esc(textoUI('rodape', 'BK Storyworks · uma divisão BK Serviços & Sistemas'))}</footer>
   <script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
   w.document.close();
 }

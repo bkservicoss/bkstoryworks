@@ -10,7 +10,7 @@ const TEXTOS = [
   ['login_rodape', 'Rodapé da tela de entrada', 'Acesso liberado pela administração da BK Storyworks.'],
   ['salao_titulo', 'Título do salão', 'O SALÃO DA BK STORYWORKS'],
   ['salao_subtitulo', 'Frase do salão', 'Escolha seu caminho, escriba.'],
-  ['rodape', 'Rodapé das telas', 'BK Storyworks · uma divisão BK Serviços'],
+  ['rodape', 'Rodapé das telas', 'BK Storyworks · uma divisão BK Serviços & Sistemas'],
 ];
 
 let editando = null; // id do caminho em edição, 'novo' ou null

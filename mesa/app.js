@@ -23,7 +23,7 @@ function moldura(rota) {
       <div class="usuario"><span>${esc(p.nome)} · <strong>${esc(NIVEIS[p.nivel])}</strong></span><a href="#/sair">Sair</a></div>
     </header>
     <main class="conteudo" id="tela"></main>
-    <footer class="rodape"><span>${esc(texto('rodape', 'BK Storyworks · uma divisão BK Serviços'))}</span><span>Mesa de Escrita</span></footer>
+    <footer class="rodape"><span>${esc(texto('rodape', 'BK Storyworks · uma divisão BK Serviços & Sistemas'))}</span><span>Mesa de Escrita</span></footer>
   </div>`;
   return document.getElementById('tela');
 }

@@ -139,4 +139,4 @@ bkstoryworks-site/
 
 ---
 
-<p align="center"><sub>Projeto privado · BK Serviços, Produção &amp; Comunicação</sub></p>
+<p align="center"><sub>Projeto privado · BK Serviços &amp; Sistemas</sub></p>

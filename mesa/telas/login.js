@@ -24,7 +24,7 @@ export function mostrar(raiz, modo, aoEntrar) {
       </form>
     </main>
     <footer class="sub" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
-      <span>${esc(texto('rodape', 'BK Storyworks · uma divisão BK Serviços'))}</span>
+      <span>${esc(texto('rodape', 'BK Storyworks · uma divisão BK Serviços & Sistemas'))}</span>
       ${instalar ? '' : '<a href="#/instalar" style="color:#BFAE8E">Primeiro acesso</a>'}
     </footer>
   </div>`;
