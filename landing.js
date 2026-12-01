@@ -1,6 +1,6 @@
 // Landing page da BK Storyworks: pacotes (sem preços), efeitos de rolagem e pedido de orçamento.
 // Se houver uma versão publicada no Construtor de Sites, ela substitui o conteúdo de #pagina.
-import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './mesa/config.js';
+import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA, AREA } from './mesa/config.js';
 import { PACOTES as PACOTES_PADRAO, ADICIONAIS as ADICIONAIS_PADRAO } from './pacotes-padrao.js';
 import { limparHTML, limparCSS } from './sanitizar.js';
 
@@ -18,7 +18,7 @@ async function carregarPublicado() {
   const limite = setTimeout(() => ctrl.abort(), 2500);
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/site_publicado?select=slug,html,css,dados&slug=in.(inicio,pacotes)`, {
-      headers: { apikey: SUPABASE_CHAVE_PUBLICA }, signal: ctrl.signal,
+      headers: { apikey: SUPABASE_CHAVE_PUBLICA, 'Accept-Profile': AREA }, signal: ctrl.signal,
     });
     if (!r.ok) return;
     for (const linha of await r.json()) {
@@ -202,7 +202,7 @@ function iniciarFormulario() {
     retorno.className = 'retorno';
     retorno.textContent = '';
     try {
-      const r = await fetch(`${SUPABASE_URL}/functions/v1/orcamento`, {
+      const r = await fetch(`${SUPABASE_URL}/functions/v1/${AREA}-orcamento`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CHAVE_PUBLICA },
         body: JSON.stringify(corpo),

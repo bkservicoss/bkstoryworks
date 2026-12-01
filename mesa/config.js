@@ -1,5 +1,9 @@
 // Endereço do Supabase e chave PÚBLICA (publishable). Ela pode ficar no site:
 // sem login, o banco não entrega nada além dos textos do login (regras de RLS).
 // Aqui só entra a chave pública. Chaves secretas do Supabase e de IA nunca vão para o site.
-export const SUPABASE_URL = 'https://necuiaskdtqngqoaeuze.supabase.co';
-export const SUPABASE_CHAVE_PUBLICA = 'sb_publishable_V9KD-6iFgvmjfhzmdEQyjg_k_6KKhtb';
+export const SUPABASE_URL = 'https://nmrxdymgxqlgrgeizgso.supabase.co';
+export const SUPABASE_CHAVE_PUBLICA = 'sb_publishable_oomuLRswW7UKZJQoE9Bu-g_ejRtVgZO';
+// Banco integrado da BK Serviços & Sistemas (projeto nmrxdymgxqlgrgeizgso, sa-east-1).
+// Cada sistema tem a sua área (schema) e só enxerga a dela. As Edge Functions e o bucket de imagens levam o mesmo prefixo.
+export const AREA = 'storyworks';
+export const BUCKET = `${AREA}-site`;

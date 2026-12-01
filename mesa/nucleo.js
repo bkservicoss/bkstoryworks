@@ -1,8 +1,8 @@
 // Núcleo do app: Supabase, sessão, permissões, utilidades e chamadas às Edge Functions.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA } from './config.js';
+import { SUPABASE_URL, SUPABASE_CHAVE_PUBLICA, AREA } from './config.js';
 
-export const sb = createClient(SUPABASE_URL, SUPABASE_CHAVE_PUBLICA, {
+export const sb = createClient(SUPABASE_URL, SUPABASE_CHAVE_PUBLICA, { db: { schema: AREA },
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'bks-sessao' },
 });
 
@@ -47,7 +47,7 @@ export function aviso(texto, erro = false) {
 
 /** Chama uma Edge Function (admin ou ia) e devolve os dados, ou lança erro com a mensagem em português. */
 export async function chamar(funcao, corpo) {
-  const { data, error } = await sb.functions.invoke(funcao, { body: corpo });
+  const { data, error } = await sb.functions.invoke(`${AREA}-${funcao}`, { body: corpo });
   if (error) {
     let msg = 'Não foi possível concluir. Tente de novo.';
     try { const j = await error.context.json(); if (j?.erro) msg = j.erro; } catch { /* sem corpo */ }
