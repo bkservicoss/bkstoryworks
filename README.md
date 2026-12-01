@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bkservicoss.github.io/bkstoryworks-site/"><img alt="Site" src="https://img.shields.io/badge/site-no%20ar-D99000"></a>
+  <a href="https://bkstoryworks.com.br/"><img alt="Site" src="https://img.shields.io/badge/site-no%20ar-D99000"></a>
   <img alt="Plataforma" src="https://img.shields.io/badge/plataforma-GitHub%20Pages-20170F">
   <img alt="Tecnologia" src="https://img.shields.io/badge/HTML%20%2B%20CSS%20%2B%20JS-sem%20compilar-954D05">
   <img alt="Banco" src="https://img.shields.io/badge/banco-Supabase-954D05">
@@ -39,8 +39,8 @@
 
 | Página | Endereço | Para quem |
 |---|---|---|
-| Landing page | [bkservicoss.github.io/bkstoryworks-site](https://bkservicoss.github.io/bkstoryworks-site/) | Clientes e visitantes |
-| Mesa de Escrita | [bkservicoss.github.io/bkstoryworks-site/mesa](https://bkservicoss.github.io/bkstoryworks-site/mesa/) | Equipe da BK Storyworks (login e senha) |
+| Landing page | [bkstoryworks.com.br](https://bkstoryworks.com.br/) | Clientes e visitantes |
+| Mesa de Escrita | [bkstoryworks.com.br/mesa](https://bkstoryworks.com.br/mesa/) | Equipe da BK Storyworks (login e senha) |
 
 ## O que tem no site
 
@@ -135,7 +135,7 @@ bkstoryworks-site/
 - [ ] Configurar o envio de e-mail (Brevo) em *Administrativo → Orçamentos*
 - [ ] Criar o primeiro administrador da Mesa de Escrita
 - [ ] Salvar a chave do Gemini em *Administrativo → Inteligência Artificial*
-- [ ] Domínio próprio: DNS no registrador e troca em *Mesa → Administrativo → Domínio do site*
+- [x] Domínio próprio bkstoryworks.com.br com HTTPS
 
 ---
 

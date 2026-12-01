@@ -1,6 +1,6 @@
 # BK Storyworks — site publicado (repositório gerado)
 
-Este repositório (`bkservicoss/bkstoryworks-site`) serve pelo GitHub Pages a landing page da BK Storyworks (raiz) e a Mesa de Escrita (`/mesa/`). Endereço: `https://bkservicoss.github.io/bkstoryworks-site/`.
+Este repositório (`bkservicoss/bkstoryworks-site`) serve pelo GitHub Pages a landing page da BK Storyworks (raiz) e a Mesa de Escrita (`/mesa/`). Endereço: `https://bkstoryworks.com.br/` (domínio próprio, DNS no Registro.br; o endereço antigo `bkservicoss.github.io/bkstoryworks-site` redireciona para ele).
 
 Projeto da BK Serviços, Produção & Comunicação.
 
