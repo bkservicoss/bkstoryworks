@@ -66,7 +66,7 @@ Estrutura editorial com tema medieval, nas cores Ouro & Ébano.
 | Redator | Rascunhos com IA por cliente, tipo de texto, palavras e pseudônimo | Administrador, Escritor, Treinador |
 | Referências | Pseudônimos treinados com PDFs (só técnica, nada copiado) e ficha de RPG | Administrador, Treinador |
 | Financeiro | Painel, vendas, caixa diário, despesas, DRE e Excel | Administrador, Financeiro |
-| Administrativo | Orçamentos, usuários, clientes, permissões e IA | Administrador |
+| Administrativo | Orçamentos, usuários, clientes, permissões, IA e domínio do site (com autenticador) | Administrador |
 | Designer | Botões e textos do app, e o **Construtor de Sites** (visual, HTML, pacotes e versões) | Administrador |
 
 ## Construtor de Sites
@@ -92,6 +92,7 @@ O formulário tem campo-isca contra robôs e limite de envios por origem e por d
 | Credencial | Secret `APP_TOKEN` no `bkstoryworks` (token fine-grained, *Contents: Read and write* só neste repositório) |
 | Pages | *Settings → Pages → Deploy from a branch → main / (root)* |
 | Arquivo `.nojekyll` | Faz o Pages servir os arquivos como estão |
+| Arquivo `CNAME` | Criado pelo GitHub quando o domínio próprio é configurado na Mesa; a publicação não o apaga |
 
 Para atualizar o site: altere `site/` no `bkstoryworks` → commit na `main` → o workflow publica sozinho em cerca de 1 minuto.
 
@@ -134,7 +135,7 @@ bkstoryworks-site/
 - [ ] Configurar o envio de e-mail (Brevo) em *Administrativo → Orçamentos*
 - [ ] Criar o primeiro administrador da Mesa de Escrita
 - [ ] Salvar a chave do Gemini em *Administrativo → Inteligência Artificial*
-- [ ] Domínio próprio (opcional)
+- [ ] Domínio próprio: DNS no registrador e troca em *Mesa → Administrativo → Domínio do site*
 
 ---
 

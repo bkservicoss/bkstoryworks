@@ -1,8 +1,9 @@
 // Administrativo: usuários e acessos, cadastro de clientes, matriz de permissões e configuração da IA.
 import { sb, esc, dataBR, aviso, falhou, aoEnviar, chamar, estado, NIVEIS, COR_NIVEL, ACESSO, AREAS } from '../nucleo.js';
+import { confirmarDoisFatores, EMISSOR } from '../doisfatores.js';
 
 let aba = 'orcamentos';
-const ABAS = { orcamentos: 'ORÇAMENTOS', usuarios: 'USUÁRIOS', clientes: 'CLIENTES', permissoes: 'PERMISSÕES', ia: 'INTELIGÊNCIA ARTIFICIAL' };
+const ABAS = { orcamentos: 'ORÇAMENTOS', usuarios: 'USUÁRIOS', clientes: 'CLIENTES', permissoes: 'PERMISSÕES', ia: 'INTELIGÊNCIA ARTIFICIAL', dominio: 'DOMÍNIO DO SITE' };
 
 export async function mostrar(alvo) {
   alvo.innerHTML = `
@@ -11,7 +12,7 @@ export async function mostrar(alvo) {
   <div id="aba"></div>`;
   alvo.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba = b.dataset.aba; mostrar(alvo); }));
   const box = alvo.querySelector('#aba');
-  await ({ orcamentos, usuarios, clientes, permissoes, ia })[aba](box, () => mostrar(alvo));
+  await ({ orcamentos, usuarios, clientes, permissoes, ia, dominio })[aba](box, () => mostrar(alvo));
 }
 
 const opcoesNivel = (atual) => Object.entries(NIVEIS).map(([k, n]) => `<option value="${k}" ${k === atual ? 'selected' : ''}>${n}</option>`).join('');
@@ -347,4 +348,97 @@ async function orcamentos(box, recarregar) {
     catch (e) { aviso(e.message, true); }
     ev.target.disabled = false;
   };
+}
+
+// ---------------- Domínio do site (exige o autenticador BK Serviços) ----------------
+const IPS_GITHUB = ['185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153'];
+
+async function dominio(box) {
+  box.innerHTML = '<div class="vazio">Consultando o GitHub…</div>';
+  let d;
+  try { d = await chamar('admin', { acao: 'dominio_ler' }); } catch (e) { return aviso(e.message, true); }
+  const p = d.pages;
+  const atual = p?.dominio || '';
+  const enderecoAtual = atual ? `${p.https_obrigatorio ? 'https' : 'http'}://${atual}/` : `https://${d.padrao}/`;
+  const raiz = (dom) => dom && dom.split('.').length === (dom.endsWith('.com.br') || dom.endsWith('.net.br') || dom.endsWith('.org.br') ? 3 : 2);
+  const CERT = { approved: ['Certificado emitido', 'ok'], issued: ['Certificado emitido', 'ok'], new: ['Aguardando o DNS', 'alerta'], authorization_pending: ['Aguardando o DNS', 'alerta'], authorized: ['Emitindo certificado', 'alerta'], errored: ['Erro no certificado: confira o DNS', 'ruim'], bad_authz: ['O DNS ainda não aponta para o GitHub', 'ruim'] };
+  const cert = CERT[p?.certificado] || (p?.certificado ? [p.certificado, 'alerta'] : null);
+
+  box.innerHTML = `
+  <section class="perg moldura"><div class="faixa">ENDEREÇO ATUAL DO SITE</div><div class="corpo">
+    <p style="margin:0;font-size:18px"><a href="${esc(enderecoAtual)}" target="_blank" rel="noopener" style="color:var(--tinta)">${esc(enderecoAtual)}</a></p>
+    ${atual ? `<div class="linha" style="align-items:center">
+        <span class="selo" style="background:#23415E">Domínio próprio</span>
+        ${cert ? `<span class="${cert[1]}">${esc(cert[0])}</span>` : ''}
+        <span class="${p.https_obrigatorio ? 'ok' : 'alerta'}">${p.https_obrigatorio ? 'HTTPS ativo' : 'HTTPS ainda não ativado'}</span>
+      </div>` : '<p class="aviso" style="margin:0">Usando o endereço padrão do GitHub Pages.</p>'}
+    ${d.erro ? `<p class="ruim" style="margin:0">${esc(d.erro)}</p>` : ''}
+  </div></section>
+
+  <section class="perg moldura"><div class="faixa">TROCAR O DOMÍNIO</div><div class="corpo">
+    <ol class="garamond" style="margin:0;padding-left:20px;line-height:1.6">
+      <li><strong>No site onde você comprou o domínio</strong> (Registro.br, Hostinger, GoDaddy…), abra a zona de DNS e crie:
+        <div class="tabela-caixa" style="margin:8px 0"><table><thead><tr><th>TIPO</th><th>NOME</th><th>VALOR</th><th>PARA</th></tr></thead><tbody>
+          ${IPS_GITHUB.map((ip) => `<tr><td>A</td><td>@ <small>(vazio)</small></td><td><code>${ip}</code></td><td>domínio sem www</td></tr>`).join('')}
+          <tr><td>CNAME</td><td>www</td><td><code>bkservicoss.github.io</code></td><td>endereço com www</td></tr>
+        </tbody></table></div>
+        <span class="aviso">Para usar um subdomínio (ex.: <code>site.seudominio.com.br</code>), crie só um CNAME com o nome do subdomínio apontando para <code>bkservicoss.github.io</code>. Apague registros A ou CNAME antigos com o mesmo nome.</span></li>
+      <li><strong>Token do GitHub</strong> com permissão de Pages (só na primeira vez ou se ele vencer).</li>
+      <li>Digite o domínio abaixo e confirme com o código do autenticador <strong>${esc(EMISSOR)}</strong>.</li>
+      <li>Quando o DNS propagar (de minutos a 24 h), volte aqui e clique em <strong>Ativar HTTPS</strong>.</li>
+    </ol>
+    <div class="linha" style="align-items:flex-end">
+      <label class="campo" style="flex:2 1 260px">NOVO DOMÍNIO<input id="dom-novo" placeholder="bkstoryworks.com.br" value="${esc(atual)}" autocapitalize="none" spellcheck="false"></label>
+      <label class="campo" style="flex:2 1 260px">TOKEN DO GITHUB ${d.token ? `<small>(salvo: ${esc(d.token)})</small>` : '<small>(nenhum salvo)</small>'}<input id="dom-token" type="password" autocomplete="off" placeholder="${d.token ? 'Cole outro só se quiser trocar' : 'github_pat_…'}"></label>
+    </div>
+    <details class="aviso"><summary>Como gerar o token do GitHub</summary>
+      <p>Na sua conta do GitHub: <em>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</em>.
+      Em <em>Repository access</em>, escolha <strong>Only select repositories</strong> → <code>${esc(d.repositorio)}</code>.
+      Em <em>Permissions → Repository permissions</em>, marque <strong>Pages: Read and write</strong>. Gere, copie e cole aqui. O token fica guardado no banco, fora do site, e só aparece o final dele.</p>
+    </details>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+      ${atual ? '<button class="btn perigo" id="dom-remover">REMOVER DOMÍNIO PRÓPRIO</button>' : ''}
+      ${atual && !p.https_obrigatorio ? '<button class="btn" id="dom-https">ATIVAR HTTPS</button>' : ''}
+      <button class="btn" id="dom-atualizar">ATUALIZAR SITUAÇÃO</button>
+      <button class="btn principal" id="dom-trocar">TROCAR DOMÍNIO</button>
+    </div>
+    <p class="aviso">O endereço antigo (<code>${esc(d.padrao)}</code>) passa a redirecionar sozinho para o domínio novo, então os links já divulgados continuam funcionando.</p>
+  </div></section>`;
+
+  const protegido = async (bt, motivo, fn) => {
+    bt.disabled = true;
+    try {
+      if (!(await confirmarDoisFatores(motivo))) { bt.disabled = false; return; }
+      await fn();
+      dominio(box);
+    } catch (e) { aviso(e.message, true); bt.disabled = false; }
+  };
+
+  box.querySelector('#dom-atualizar').onclick = () => dominio(box);
+  box.querySelector('#dom-trocar').onclick = (ev) => {
+    const novo = box.querySelector('#dom-novo').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    const token = box.querySelector('#dom-token').value.trim();
+    if (!novo) return aviso('Digite o domínio.', true);
+    if (!/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(novo)) return aviso('Domínio inválido. Use só o endereço, sem https:// e sem barra. Ex.: bkstoryworks.com.br', true);
+    if (!token && !d.token) return aviso('Cole o token do GitHub com permissão de Pages.', true);
+    if (novo === atual) return aviso('Esse já é o domínio atual.', true);
+    if (raiz(novo) && !confirm(`Confirme que os 4 registros A já foram criados no DNS de ${novo}. Continuar?`)) return;
+    protegido(ev.currentTarget, `Trocar o domínio do site para ${novo}.`, async () => {
+      await chamar('admin', { acao: 'dominio_trocar', dominio: novo, token: token || undefined });
+      aviso(`Domínio trocado para ${novo}. Quando o DNS propagar, ative o HTTPS.`);
+    });
+  };
+  box.querySelector('#dom-remover')?.addEventListener('click', (ev) => {
+    if (!confirm(`Remover ${atual} e voltar para ${d.padrao}?`)) return;
+    protegido(ev.currentTarget, `Remover o domínio ${atual} e voltar ao endereço padrão.`, async () => {
+      await chamar('admin', { acao: 'dominio_trocar', dominio: '' });
+      aviso('O site voltou para o endereço padrão.');
+    });
+  });
+  box.querySelector('#dom-https')?.addEventListener('click', (ev) => {
+    protegido(ev.currentTarget, `Ativar o HTTPS em ${atual}.`, async () => {
+      await chamar('admin', { acao: 'dominio_https' });
+      aviso('HTTPS ativado.');
+    });
+  });
 }
