@@ -284,3 +284,11 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .marca span { white-space: nowrap; }
 @media (max-width: 1320px) { .capitulo { display: none; } }
 @media (max-width: 1080px) { .menu, .equipe { display: none; } .hamburguer { display: flex; } }
+
+/* cabeçalho sempre em uma linha (telas ultrawide e com zoom): nada quebra nem encolhe */
+.cab-in { flex-wrap: nowrap; }
+.equipe, .capitulo, .marca { white-space: nowrap; flex-shrink: 0; }
+.capitulo { min-width: 0; }
+.menu { flex-shrink: 1; min-width: 0; }
+/* em telas largas o cabeçalho tinha só 1240 px úteis: alarga para caber menu, capítulo e botão lado a lado */
+.cab-in { max-width: 1480px; }
