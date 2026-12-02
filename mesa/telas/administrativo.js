@@ -3,7 +3,8 @@ import { sb, esc, dataBR, aviso, falhou, aoEnviar, chamar, estado, NIVEIS, COR_N
 import { confirmarDoisFatores, EMISSOR } from '../doisfatores.js';
 
 let aba = 'orcamentos';
-const ABAS = { orcamentos: 'ORÇAMENTOS', usuarios: 'USUÁRIOS', clientes: 'CLIENTES', permissoes: 'PERMISSÕES', ia: 'INTELIGÊNCIA ARTIFICIAL', dominio: 'DOMÍNIO DO SITE' };
+// E-mail, chaves de IA e domínio do site são configurados só na Área da Equipe da BK.
+const ABAS = { orcamentos: 'ORÇAMENTOS', usuarios: 'USUÁRIOS', clientes: 'CLIENTES', permissoes: 'PERMISSÕES' };
 
 export async function mostrar(alvo) {
   const ABAS_VISIVEIS = estado.perfil?.nivel === 'vendedor' ? Object.fromEntries(Object.entries(ABAS).filter(([k]) => ['orcamentos', 'clientes'].includes(k))) : ABAS;
@@ -14,7 +15,7 @@ export async function mostrar(alvo) {
   <div id="aba"></div>`;
   alvo.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba = b.dataset.aba; mostrar(alvo); }));
   const box = alvo.querySelector('#aba');
-  await ({ orcamentos, usuarios, clientes, permissoes, ia, dominio })[aba](box, () => mostrar(alvo));
+  await ({ orcamentos, usuarios, clientes, permissoes })[aba](box, () => mostrar(alvo));
 }
 
 const opcoesNivel = (atual) => Object.entries(NIVEIS).map(([k, n]) => `<option value="${k}" ${k === atual ? 'selected' : ''}>${n}</option>`).join('');
@@ -195,7 +196,7 @@ async function orcamentos(box, recarregar) {
   let consulta = sb.from('orcamentos').select('*').order('criado_em', { ascending: false }).limit(200);
   if (filtroOrc === 'abertos') consulta = consulta.in('status', ['novo', 'respondido']);
   else if (filtroOrc !== 'todos') consulta = consulta.eq('status', filtroOrc);
-  const [{ data: lista, error }, c] = await Promise.all([consulta, (estado.perfil?.nivel === 'vendedor' ? Promise.resolve({ erro: 'Só o administrador configura o aviso por e-mail.' }) : chamar('orcamento', { acao: 'config_ler' }).catch((e) => ({ erro: e.message })))]);
+  const [{ data: lista, error }, c] = await Promise.all([consulta, Promise.resolve({ erro: 'O aviso por e-mail é configurado na Área da Equipe da BK (Administrativo → E-mail).' })]);
   if (error) return falhou(error, 'carregar os orçamentos');
   cfg = c;
   const novos = lista.filter((o) => o.status === 'novo').length;
