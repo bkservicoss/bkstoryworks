@@ -292,3 +292,12 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .menu { flex-shrink: 1; min-width: 0; }
 /* em telas largas o cabeçalho tinha só 1240 px úteis: alarga para caber menu, capítulo e botão lado a lado */
 .cab-in { max-width: 1480px; }
+
+/* A casa-mãe: BK Serviços & Sistemas */
+.bk-mae { background: radial-gradient(ellipse 60% 70% at 15% 50%, rgba(228,120,0,.12), transparent 70%), var(--ebano2); border-top: 1px solid rgba(217,144,0,.25); border-bottom: 1px solid rgba(217,144,0,.25); }
+.bk-mae-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.bk-mae-logo { display: flex; justify-content: center; }
+.bk-mae-logo img { width: min(100%, 360px); height: auto; display: block; }
+.bk-mae-txt .chips { margin: 22px 0 14px; }
+.bk-mae-nota { font: 400 15px var(--sans); color: var(--creme2); margin: 0 0 26px; }
+@media (max-width: 860px) { .bk-mae-in { grid-template-columns: minmax(0, 1fr); gap: 28px; } .bk-mae-logo img { width: min(80%, 320px); } }
