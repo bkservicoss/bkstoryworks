@@ -99,7 +99,7 @@ Para atualizar o site: altere `site/` no `bkstoryworks` → commit na `main` →
 ## Estrutura do repositório
 
 ```
-bkstoryworks-site/
+bkstoryworks/
 ├── index.html          Landing page
 ├── landing.css         Tema medieval da landing
 ├── landing.js          Versão publicada do Construtor, pacotes, efeitos e pedido de orçamento
