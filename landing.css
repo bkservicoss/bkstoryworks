@@ -256,6 +256,20 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .bk-divisor { border: 0; height: 1px; margin: 40px 0; background: linear-gradient(90deg, transparent, var(--ouro), transparent); }
 .bk-citacao { margin: 32px 0; padding: 8px 0 8px 26px; border-left: 3px solid var(--ouro); }
 .bk-citacao p { font: italic 400 26px/1.4 var(--serif); margin: 0 0 10px; }
+.bk-cta { background: var(--metal); background-size: 200% 100%; color: var(--ebano); text-align: center; }
+.bk-cta h2, .bk-cta h2 em { color: var(--ebano); }
+.bk-cta .sub { color: var(--ebano); max-width: 640px; margin: 0 auto 22px; }
+.bk-cta .btn.linha { border-color: var(--ebano); color: var(--ebano); }
+.bk-midia { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 48px; align-items: center; }
+.bk-midia > img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.bk-faq { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+.bk-faq details { background: rgba(255,255,255,.55); border: 1px solid rgba(149,77,5,.25); border-radius: 6px; padding: 18px 22px; }
+.bk-faq summary { cursor: pointer; font: 600 19px/1.4 var(--tit); }
+.bk-faq details p { margin: 12px 0 0; }
+.bk-galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+.bk-galeria img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; display: block; background: var(--ebano2); }
+.bk-espaco { height: 48px; }
+@media (max-width: 780px) { .bk-midia { grid-template-columns: minmax(0,1fr); gap: 24px; } }
 .bk-citacao cite { font: 12px 'Courier Prime', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); font-style: normal; }
 
 /* seção das Crônicas (linha de lore) */
