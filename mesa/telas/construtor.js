@@ -6,6 +6,7 @@ import pt from '../vendor/grapesjs/pt.mjs';
 import { limparHTML, limparCSS } from '../../sanitizar.js';
 import { PACOTES as PACOTES_PADRAO, ADICIONAIS as ADICIONAIS_PADRAO } from '../../pacotes-padrao.js';
 import { BUCKET } from '../config.js';
+import { extrasBK } from './designer-extras.js';
 
 const RAIZ = new URL('../', location.href).href.split('#')[0]; // endereço da landing (pasta acima de /mesa/)
 const FONTES = 'https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;600&family=Courier+Prime&display=swap';
@@ -337,7 +338,7 @@ async function modoVisual(box, alvoTela) {
     components: absolutizar(htmlAtual),
     style: absolutizar(cssAtual),
     storageManager: false,
-    plugins: [tiposBK],
+    plugins: [tiposBK, (ed) => extrasBK(ed, { aviso, marcarSujo })],
     i18n: { locale: 'pt', detectLocale: false, messages: { pt } },
     canvas: { styles: [FONTES, `${RAIZ}landing.css`] },
     deviceManager: { devices: [
